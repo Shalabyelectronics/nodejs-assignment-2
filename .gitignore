@@ -1,0 +1,11 @@
+node_modules/
+.env
+.DS_Store
+Thumbs.db
+progress.md
+QUESTIONS.md
+RESOURCES.md
+nodeJS_assignment_2.pdf
+assignment.json
+AGENTS.md
+CLAUDE.md
