@@ -278,7 +278,7 @@ function q17() {
   return { Platform: platform, Arch: arch };
 }
 
-console.log(q17());
+// console.log(q17());
 
 // #endregion
 
@@ -288,9 +288,56 @@ console.log(q17());
 //      Input Example: "./big.txt"
 //      Output Example: log each chunk
 
+async function q18(filePath) {
+  // require file system module to use stream
+  const fs = require("node:fs");
+  try {
+    // save data from create read strem with 2 options encoding set to utf8 and highWaterMark to 10 bytes as a demo test so we can see the chunks
+    const fileData = fs.createReadStream(filePath, {
+      encoding: "utf8",
+      highWaterMark: 10,
+    });
+    // we use for ..of with await to read the cunk promise
+    for await (let chunk of fileData) {
+      console.log(chunk);
+    }
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
+// call q18 function
+// q18("./notes.txt");
+
 // Q19. Use readable and writable streams to copy content from one file to another. (0.5 Grade)
 //      Input Example: "./source.txt", "./dest.txt"
 //      Output Example: File copied using streams
+
+function q19(sourceFile, distenationFile) {
+  // require path module
+  const path = require("node:path");
+  // require file system module
+  const fs = require("node:fs");
+  // create an absolute path for each file source and destination
+
+  const srcFilePath = path.resolve(sourceFile);
+  const distFilePath = path.resolve(distenationFile);
+
+  // creat read stream for the source file
+  const readSrcData = fs.createReadStream(srcFilePath);
+  // create write stream for the distenation file
+  const writeDistData = fs.createWriteStream(distFilePath);
+  // write the data to distenation file from the source file throw stream data chunk
+  readSrcData.on("data", (chunk) => writeDistData.write(chunk));
+  readSrcData.on("end", () => {
+    writeDistData.end();
+    console.log("File copied using streams");
+  });
+  // we handle error using error event as we can't use try..catch because this problem happened inside the stream event it self
+  readSrcData.on("error", (error) => console.log(error.message));
+}
+
+// q19("./notes.txt", "./dist.txt");
 
 // Q20. Create a pipeline that reads a file, compresses it, and writes it to another file. (0.5 Grade)
 //      Input Example: "./data.txt", "./data.txt.gz"
