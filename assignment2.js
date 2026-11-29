@@ -1,6 +1,8 @@
 // Assignment 2 — Route Academy Node JS BootCamp
 // Part 1: Node.js Core Modules (10 Grades)
 
+const { error } = require("node:console");
+
 // #region path (Q1–Q9)
 
 // Q1. Write a function that logs the current file path and directory. (0.5 Grade)
@@ -341,5 +343,39 @@ function q19(sourceFile, distenationFile) {
 
 // Q20. Create a pipeline that reads a file, compresses it, and writes it to another file. (0.5 Grade)
 //      Input Example: "./data.txt", "./data.txt.gz"
+
+async function q20(filePath, filePathGZ) {
+  // require file system
+  const fs = require("node:fs");
+  // I did some reasearch and I found out that pipline is better than pipe because it can catch the error in any chain in the pipeline chain
+  const { pipeline } = require("node:stream/promises");
+  // require ziplib
+  const gzLip = require("node:zlib");
+  // require path
+  const path = require("node:path");
+  // create absolute file path
+  const absoluteFilePath = path.resolve(filePath);
+  // create absolute destination path for gzip file
+  const absolateGzFilePath = path.resolve(filePathGZ);
+  // create read stream for absoluteFilePath
+  const readStreamFile = fs.createReadStream(absoluteFilePath);
+  // create write stream for absolateGzFilePath
+  const writeStreamGzFile = fs.createWriteStream(absolateGzFilePath);
+  // use pipe method to chain readStreamFile with createGzip then to write zipped data to writeStreamGzFile to create the gzip file
+  // readStreamFile.pipe(gzLip.createGzip()).pipe(writeStreamGzFile);
+  // I used the pipline to handle the errors and perform much better control on the process
+  try {
+    await pipeline(readStreamFile, gzLip.createGzip(), writeStreamGzFile);
+    console.log(`${filePath} was compressed successfully to ${filePathGZ} 🥰`);
+  } catch (err) {
+    console.error(err.message);
+  }
+
+  // use error event to catch any error without breaking the code excution
+  // readStreamFile.on("error", (error) => console.log(error.message));
+}
+
+// call q20 function
+q20("./notes.txt", "./notes.txt.gz");
 
 // #endregion
