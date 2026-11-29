@@ -41,7 +41,9 @@ node bonus.js
 ```
 nodeJS_assignment_2/
 ├── assignment2.js   # Part 1: core modules Q1–Q20
-├── server.js        # Part 2: HTTP CRUD API
+├── server.js        # Part 2: HTTP CRUD API (runs on port 3000)
+├── users.json       # Part 2: the data file the API reads and writes
+├── nodejsAssignment2.postman_collection.json   # exported Postman collection
 ├── bonus.js         # Part 3: LeetCode bonus
 └── README.md
 ```
@@ -56,6 +58,13 @@ nodeJS_assignment_2/
 | PATCH | `/user/:id` | Update name, age or email |
 | DELETE | `/user/:id` | Delete a user |
 
+## Postman Collection
+
+- Shared link: [nodejsAssignment2 collection](https://shalabyelectronics-290850.postman.co/workspace/Mohamed-Tareq-Mohamed-Yahia-Sha~e209bf1d-16eb-4495-80ba-f1ec4960cf36/collection/51718478-66ebe290-b4cb-43e5-8cff-b03def1ac3ac?action=share&creator=51718478&active-environment=51718478-7f88bdf6-f63a-4581-97eb-c3aa7f60b3b7)
+- Exported file: `nodejsAssignment2.postman_collection.json` (Postman → Import)
+
+Base URL: `http://localhost:3000`
+
 ## Status
 
-In progress.
+Part 1 (core modules) and Part 2 (CRUD API) are complete. The bonus is not done yet.
