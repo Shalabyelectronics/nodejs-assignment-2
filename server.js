@@ -4,27 +4,35 @@
 // Rules from the brief:
 // - Use the fs module to read and write data from a JSON file (e.g., users.json).
 // - Do not store or manage data using arrays (in memory).
-
+//Note I fellow you intruction by using fs module
 // #region API 1 — POST /user (1 Grade)
 // Add a new user; make sure the email doesn't exist before.
 // { "name": "User 1", "age": 27, "email": "user@email.com" } -> { "message": "User added successfully." }
 // same email again
 //                                           -> { "message": "Email already exists." }
 
+// required all libraries we need
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 
 const server = http.createServer((req, res) => {
-  const { url, method } = req;
-  res.writeHead(200, { "content-type": "application/json" });
+  // users.json absoulute path
   const usersJsonPath = path.resolve("./users.json");
+  // read the users json file
+  const usersArrJSON = fs.readFileSync(usersJsonPath);
+  // conver the users json to object
+  const usersArrObjs = JSON.parse(usersArrJSON);
+  // distract url and method from request
+  const { url, method } = req;
+
+  // Get all users API
   if (url == "/user" && method == "GET") {
+    res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify(JSON.parse(fs.readFileSync(usersJsonPath))));
   }
-  if (url == "/user" && method == "POST") {
-    const usersArrJSON = fs.readFileSync(usersJsonPath);
-    const usersArrObjs = JSON.parse(usersArrJSON);
+  //   Sign in API
+  if (url === "/user" && method === "POST") {
     let userData = "";
     req.on("data", (chunk) => {
       userData += chunk;
@@ -47,9 +55,48 @@ const server = http.createServer((req, res) => {
         usersArrObjs.push({ id: nextID, ...JSON.parse(userData) });
 
         fs.writeFileSync(usersJsonPath, JSON.stringify(usersArrObjs));
+        res.writeHead(201, { "content-type": "application/json" });
         res.end('{ "message": "User added successfully." }');
       }
     });
+  }
+  // Patch user object based of its id
+  else if (
+    url.split("/")[1] === "user" &&
+    !isNaN(url.split("/").at(-1)) &&
+    method === "PATCH"
+  ) {
+    const userID = url.split("/").at(-1);
+    // check if user id existed
+    const userObjFound = usersArrObjs.find((userObj) => userObj.id === userID);
+    let userData = "";
+    if (userObjFound) {
+      req.on("data", (chunk) => {
+        userData += chunk;
+      });
+
+      req.on("end", () => {
+        const userDataToChange = JSON.parse(userData);
+        for (let key of Object.keys(userDataToChange)) {
+          if (key === "id") continue;
+          userObjFound[key] = userDataToChange[key];
+        }
+
+        res.writeHead(201, { "content-type": "application/json" });
+
+        fs.writeFileSync(usersJsonPath, JSON.stringify(usersArrObjs));
+
+        res.end(
+          `{ "message": "User ${Object.keys(userDataToChange)
+            .filter((userkey) => userkey != "id")
+            .join(", ")} updated successfully." }`,
+        );
+      });
+    } else {
+      res.writeHead(404, { "content-type": "application/json" });
+
+      res.end('{ "message": "User ID not found." }');
+    }
   }
   req.on("error", (error) => console.log(error.message));
   res.on("error", (error) => console.log(error.message));
