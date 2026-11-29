@@ -16,6 +16,11 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 
+function searchAboutUserByID(usersArrObjs, userID) {
+  // check if user id existed
+  return usersArrObjs.find((userObj) => userObj.id === userID);
+}
+
 const server = http.createServer((req, res) => {
   // users.json absoulute path
   const usersJsonPath = path.resolve("./users.json");
@@ -32,7 +37,7 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify(JSON.parse(fs.readFileSync(usersJsonPath))));
   }
   //   Sign in API
-  if (url === "/user" && method === "POST") {
+  else if (url === "/user" && method === "POST") {
     let userData = "";
     req.on("data", (chunk) => {
       userData += chunk;
@@ -67,8 +72,8 @@ const server = http.createServer((req, res) => {
     method === "PATCH"
   ) {
     const userID = url.split("/").at(-1);
-    // check if user id existed
-    const userObjFound = usersArrObjs.find((userObj) => userObj.id === userID);
+    const userObjFound = searchAboutUserByID(usersArrObjs, userID);
+
     let userData = "";
     if (userObjFound) {
       req.on("data", (chunk) => {
@@ -98,8 +103,28 @@ const server = http.createServer((req, res) => {
       res.end('{ "message": "User ID not found." }');
     }
   }
-  req.on("error", (error) => console.log(error.message));
-  res.on("error", (error) => console.log(error.message));
+  // Delete API
+  else if (
+    url.split("/")[1] === "user" &&
+    !isNaN(url.split("/").at(-1)) &&
+    method === "DELETE"
+  ) {
+    const userID = url.split("/").at(-1);
+    const userObjFound = searchAboutUserByID(usersArrObjs, userID);
+    if (userObjFound) {
+      const updatedUsersArrObjs = usersArrObjs.filter(
+        (userObj) => userObj.id !== userID,
+      );
+      fs.writeFileSync(usersJsonPath, JSON.stringify(updatedUsersArrObjs));
+      res.writeHead(201, { "content-type": "application/json" });
+      res.end('{ "message": "User deleted successfully." }');
+    } else {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end('{ "message": "User ID not found." }');
+    }
+  }
+  req.on("error", (error) => console.log(error.message ?? error));
+  res.on("error", (error) => console.log(error.message ?? error));
 });
 const PORT = 3000;
 server.listen(PORT, () => console.log(`server is running using port:${PORT}`));
