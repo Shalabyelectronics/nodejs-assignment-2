@@ -8,7 +8,54 @@
 // #region API 1 — POST /user (1 Grade)
 // Add a new user; make sure the email doesn't exist before.
 // { "name": "User 1", "age": 27, "email": "user@email.com" } -> { "message": "User added successfully." }
-// same email again                                           -> { "message": "Email already exists." }
+// same email again
+//                                           -> { "message": "Email already exists." }
+
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const server = http.createServer((req, res) => {
+  const { url, method } = req;
+  res.writeHead(200, { "content-type": "application/json" });
+  const usersJsonPath = path.resolve("./users.json");
+  if (url == "/user" && method == "GET") {
+    res.end(JSON.stringify(JSON.parse(fs.readFileSync(usersJsonPath))));
+  }
+  if (url == "/user" && method == "POST") {
+    const usersArrJSON = fs.readFileSync(usersJsonPath);
+    const usersArrObjs = JSON.parse(usersArrJSON);
+    let userData = "";
+    req.on("data", (chunk) => {
+      userData += chunk;
+    });
+    req.on("end", () => {
+      const isUserExisted = usersArrObjs.filter(
+        (userObj) => userObj.email === JSON.parse(userData).email,
+      );
+      if (isUserExisted.length) {
+        res.end('{ "message": "Email already exists." }');
+      } else {
+        const checkAvailableID = usersArrObjs.map((userObj) => userObj.id);
+        let nextID = 0;
+        if (!checkAvailableID.length) {
+          nextID = String(1);
+        } else {
+          nextID = String(+checkAvailableID.at(-1) + 1);
+        }
+
+        usersArrObjs.push({ id: nextID, ...JSON.parse(userData) });
+
+        fs.writeFileSync(usersJsonPath, JSON.stringify(usersArrObjs));
+        res.end('{ "message": "User added successfully." }');
+      }
+    });
+  }
+  req.on("error", (error) => console.log(error.message));
+  res.on("error", (error) => console.log(error.message));
+});
+const PORT = 3000;
+server.listen(PORT, () => console.log(`server is running using port:${PORT}`));
 
 // #endregion
 
