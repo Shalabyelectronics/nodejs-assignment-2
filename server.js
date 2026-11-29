@@ -122,6 +122,21 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { "content-type": "application/json" });
       res.end('{ "message": "User ID not found." }');
     }
+  } // search API GET /user/:id
+  else if (
+    url.split("/")[1] === "user" &&
+    !isNaN(url.split("/").at(-1)) &&
+    method === "GET"
+  ) {
+    const userID = url.split("/").at(-1);
+    const userObjFound = searchAboutUserByID(usersArrObjs, userID);
+    if (userObjFound) {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify(userObjFound));
+    } else {
+      res.writeHead(404, { "content-type": "application/json" });
+      res.end('{ "message": "User not found." }');
+    }
   }
   req.on("error", (error) => console.log(error.message ?? error));
   res.on("error", (error) => console.log(error.message ?? error));
